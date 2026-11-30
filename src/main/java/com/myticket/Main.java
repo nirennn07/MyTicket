@@ -31,7 +31,7 @@ public class Main {
             } catch (Exception e) {
 
                 // Handle errors during application startup
-                System.err.println("Failed to start MyTicket.");
+                System.err.println("Failed to start REELY.");
                 e.printStackTrace();
 
             }

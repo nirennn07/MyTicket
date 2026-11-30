@@ -46,7 +46,7 @@
             <properties>
               <font name="SansSerif" size="30" style="1"/>
               <foreground color="-1"/>
-              <text value="&lt;html&gt;&lt;span style='color:#FFFFFF;'&gt;MY&lt;/span&gt;&lt;span style='color:#38BDF8;'&gt;TICKET&lt;/span&gt;&lt;/html&gt;"/>
+              <text value="&lt;html&gt;&lt;span style='color:#FFFFFF;'&gt;REE&lt;/span&gt;&lt;span style='color:#38BDF8;'&gt;LY&lt;/span&gt;&lt;/html&gt;"/>
             </properties>
           </component>
           <component id="a105" class="javax.swing.JLabel" binding="taglineLabel">

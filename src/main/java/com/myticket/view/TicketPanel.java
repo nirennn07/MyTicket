@@ -1,3 +1,4 @@
+
 package com.myticket.view;
 
 import com.myticket.model.Booking;
@@ -52,6 +53,7 @@ public class TicketPanel extends JPanel {
         this.username = username;
 
         setLayout(new BorderLayout());
+
         if (rootPanel != null) {
             add(rootPanel, BorderLayout.CENTER);
         }
@@ -66,10 +68,153 @@ public class TicketPanel extends JPanel {
     // =====================================
 
     private void configureBoundComponents() {
+
         ticketListModel = new DefaultListModel<>();
         ticketList.setModel(ticketListModel);
-        ticketList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        ticketList.setFixedCellHeight(36);
+
+        ticketList.setSelectionMode(
+                ListSelectionModel.SINGLE_SELECTION
+        );
+
+        ticketList.setFixedCellHeight(84);
+        ticketList.setLayoutOrientation(JList.VERTICAL);
+        ticketList.setVisibleRowCount(-1);
+
+        ticketList.setBackground(Color.WHITE);
+
+        // Remove horizontal scrollbar
+        ticketScrollPane.setHorizontalScrollBarPolicy(
+                JScrollPane.HORIZONTAL_SCROLLBAR_NEVER
+        );
+
+        // Apply custom ticket card renderer
+        ticketList.setCellRenderer(new TicketListRenderer());
+    }
+
+    // =====================================
+    // CUSTOM TICKET LIST RENDERER
+    // =====================================
+
+    private class TicketListRenderer extends JPanel
+            implements ListCellRenderer<Ticket> {
+
+        private final JLabel ticketIDLabel;
+        private final JLabel ticketInfoLabel;
+
+        public TicketListRenderer() {
+
+            setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
+
+            ticketIDLabel = new JLabel();
+            ticketInfoLabel = new JLabel();
+
+            ticketIDLabel.setFont(
+                    new Font("SansSerif", Font.BOLD, 14)
+            );
+
+            ticketInfoLabel.setFont(
+                    new Font("SansSerif", Font.PLAIN, 14)
+            );
+
+            ticketIDLabel.setAlignmentX(LEFT_ALIGNMENT);
+            ticketInfoLabel.setAlignmentX(LEFT_ALIGNMENT);
+
+            add(ticketIDLabel);
+            add(Box.createVerticalStrut(4));
+            add(ticketInfoLabel);
+        }
+
+        @Override
+        public Component getListCellRendererComponent(
+                JList<? extends Ticket> list,
+                Ticket ticket,
+                int index,
+                boolean isSelected,
+                boolean cellHasFocus
+        ) {
+
+            ticketIDLabel.setText(
+                    "Ticket ID: " + ticket.getTicketID()
+            );
+
+            String movieTitle = escapeHtml(ticket.getMovieTitle());
+
+            String seatNumber = escapeHtml(
+                    ticket.getSeat().getSeatNumber()
+            );
+
+            ticketInfoLabel.setText(
+                    "<html>Movie: " + movieTitle
+                            + "<br>Seat: " + seatNumber
+                            + "</html>"
+            );
+
+            if (isSelected) {
+
+                // Selected ticket styling
+                setBackground(new Color(220, 232, 250));
+
+                ticketIDLabel.setForeground(
+                        new Color(15, 35, 65)
+                );
+
+                ticketInfoLabel.setForeground(
+                        new Color(15, 35, 65)
+                );
+
+                setBorder(
+                        BorderFactory.createCompoundBorder(
+                                BorderFactory.createMatteBorder(
+                                        0, 4, 0, 0,
+                                        new Color(45, 110, 230)
+                                ),
+                                BorderFactory.createEmptyBorder(
+                                        10, 12, 10, 8
+                                )
+                        )
+                );
+
+            } else {
+
+                // Unselected ticket styling
+                setBackground(Color.WHITE);
+
+                ticketIDLabel.setForeground(
+                        new Color(15, 35, 65)
+                );
+
+                ticketInfoLabel.setForeground(
+                        new Color(15, 35, 65)
+                );
+
+                setBorder(
+                        BorderFactory.createCompoundBorder(
+                                BorderFactory.createMatteBorder(
+                                        0, 0, 1, 0,
+                                        new Color(225, 230, 240)
+                                ),
+                                BorderFactory.createEmptyBorder(
+                                        10, 16, 10, 8
+                                )
+                        )
+                );
+            }
+
+            setOpaque(true);
+
+            return this;
+        }
+
+        private String escapeHtml(String text) {
+
+            if (text == null) {
+                return "";
+            }
+
+            return text.replace("&", "&amp;")
+                    .replace("<", "&lt;")
+                    .replace(">", "&gt;");
+        }
     }
 
     // =====================================
@@ -77,9 +222,14 @@ public class TicketPanel extends JPanel {
     // =====================================
 
     private void setupListeners() {
+
         ticketList.addListSelectionListener(e -> {
+
             if (!e.getValueIsAdjusting()) {
-                Ticket selectedTicket = ticketList.getSelectedValue();
+
+                Ticket selectedTicket =
+                        ticketList.getSelectedValue();
+
                 displayTicketDetails(selectedTicket);
             }
         });
@@ -93,10 +243,13 @@ public class TicketPanel extends JPanel {
      * Displays the details and QR code of a selected ticket.
      */
     private void displayTicketDetails(Ticket ticket) {
+
         if (ticket == null) {
+
             ticketDetailsArea.setText("");
             qrCodeLabel.setIcon(null);
             qrCodeLabel.setText("No ticket selected");
+
             return;
         }
 
@@ -107,11 +260,13 @@ public class TicketPanel extends JPanel {
                 : "Regular";
 
         String addOns = booking.getAddOns();
+
         if (addOns == null || addOns.isBlank()) {
             addOns = "None";
         }
 
         ticketDetailsArea.setText(
+
                 "TICKET DETAILS\n"
                         + "------------------------------\n"
                         + "Ticket ID: " + ticket.getTicketID() + "\n"
@@ -123,6 +278,7 @@ public class TicketPanel extends JPanel {
                         + "Ticket Price: ₱" + String.format("%.2f", ticket.getTicketPrice()) + "\n"
                         + "Discount: ₱" + String.format("%.2f", ticket.getDiscountAmount()) + "\n"
                         + "Final Ticket Price: ₱" + String.format("%.2f", ticket.getFinalPrice()) + "\n\n"
+
                         + "BOOKING DETAILS\n"
                         + "------------------------------\n"
                         + "Booking ID: " + booking.getBookingID() + "\n"
@@ -132,17 +288,23 @@ public class TicketPanel extends JPanel {
                         + "Add-on Amount: ₱" + String.format("%.2f", booking.getAddOnAmount()) + "\n"
                         + "Booking Final Amount: ₱" + String.format("%.2f", booking.getFinalAmount())
         );
+
         ticketDetailsArea.setCaretPosition(0);
 
+        // Generate QR code
         try {
+
             BufferedImage qrImage = QRCodeGenerator.generateQRCode(
                     ticket.getQRCodeContent(),
                     185,
                     185
             );
+
             qrCodeLabel.setIcon(new ImageIcon(qrImage));
             qrCodeLabel.setText("");
+
         } catch (Exception e) {
+
             qrCodeLabel.setIcon(null);
             qrCodeLabel.setText("Unable to generate QR code.");
 
@@ -163,10 +325,14 @@ public class TicketPanel extends JPanel {
      * Refreshes the ticket list for the currently logged-in user.
      */
     public void refreshTickets() {
+
         try {
+
             ticketListModel.clear();
 
-            ArrayList<Ticket> tickets = bookingService.getTicketsForUser(username);
+            ArrayList<Ticket> tickets =
+                    bookingService.getTicketsForUser(username);
+
             for (Ticket ticket : tickets) {
                 ticketListModel.addElement(ticket);
             }
@@ -174,7 +340,9 @@ public class TicketPanel extends JPanel {
             ticketDetailsArea.setText("");
             qrCodeLabel.setIcon(null);
             qrCodeLabel.setText("No ticket selected");
+
         } catch (Exception e) {
+
             JOptionPane.showMessageDialog(
                     this,
                     "Failed to load tickets.\n" + e.getMessage(),

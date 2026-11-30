@@ -9,6 +9,8 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
 import java.util.ArrayList;
 import java.util.function.Consumer;
 
@@ -69,8 +71,52 @@ public class MoviePanel extends JPanel {
         movieList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         movieList.setFixedCellHeight(38);
 
+        // Keep selected movie text readable regardless of the active Look and Feel.
+        final Color selectedBlue = new Color(40, 100, 232);
+        final Color normalText = new Color(15, 23, 42);
+
+        movieList.setSelectionBackground(selectedBlue);
+        movieList.setSelectionForeground(Color.WHITE);
+        movieList.setCellRenderer(new DefaultListCellRenderer() {
+            @Override
+            public Component getListCellRendererComponent(
+                    JList<?> list,
+                    Object value,
+                    int index,
+                    boolean isSelected,
+                    boolean cellHasFocus) {
+
+                JLabel cell = (JLabel) super.getListCellRendererComponent(
+                        list, value, index, isSelected, cellHasFocus
+                );
+
+                cell.setOpaque(true);
+                cell.setBorder(BorderFactory.createEmptyBorder(7, 9, 7, 9));
+
+                if (isSelected) {
+                    cell.setBackground(selectedBlue);
+                    cell.setForeground(Color.WHITE);
+                } else {
+                    cell.setBackground(Color.WHITE);
+                    cell.setForeground(normalText);
+                }
+
+                return cell;
+            }
+        });
+
         posterLabel.setCursor(new Cursor(Cursor.HAND_CURSOR));
         selectMovieButton.setEnabled(false);
+
+        // Refit the selected poster whenever the poster area changes size.
+        posterLabel.addComponentListener(new ComponentAdapter() {
+            @Override
+            public void componentResized(ComponentEvent event) {
+                if (selectedMovie != null) {
+                    displayThumbnail(selectedMovie);
+                }
+            }
+        });
     }
 
     // =========================================================
@@ -165,8 +211,17 @@ public class MoviePanel extends JPanel {
             return;
         }
 
-        int targetW = Math.max(150, posterLabel.getWidth() > 0 ? posterLabel.getWidth() - 12 : 190);
-        int targetH = Math.max(130, posterLabel.getHeight() > 0 ? posterLabel.getHeight() - 12 : 160);
+        int availableW = Math.max(1, posterLabel.getWidth() - 16);
+        int availableH = Math.max(1, posterLabel.getHeight() - 16);
+
+        // Preserve the poster's aspect ratio and fit it inside the available area.
+        double scale = Math.min(
+                (double) availableW / thumbnail.getIconWidth(),
+                (double) availableH / thumbnail.getIconHeight()
+        );
+
+        int targetW = Math.max(1, (int) (thumbnail.getIconWidth() * scale));
+        int targetH = Math.max(1, (int) (thumbnail.getIconHeight() * scale));
 
         Image scaledImage = thumbnail.getImage().getScaledInstance(
                 targetW,

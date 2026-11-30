@@ -29,7 +29,7 @@ public class LoginFrame extends JFrame {
     public LoginFrame(BookingService bookingService) {
         this.bookingService = bookingService;
 
-        setTitle("MyTicket - Login");
+        setTitle("REELY - Login");
         setContentPane(mainPanel);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         pack();

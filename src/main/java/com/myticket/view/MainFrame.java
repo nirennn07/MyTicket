@@ -29,13 +29,6 @@ public class MainFrame extends JFrame {
     private JLabel pageTitleLabel;
     private JLabel pageSubtitleLabel;
 
-    private JPanel featuredBannerPanel;
-    private JPanel proxyPosterCard;
-    private JLabel proxyPosterLabel;
-    private JPanel spotlightInfoPanel;
-    private JLabel spotlightTagLabel;
-    private JLabel spotlightTitleLabel;
-    private JLabel spotlightDescLabel;
 
     private JPanel contentPanel;
 
@@ -59,10 +52,12 @@ public class MainFrame extends JFrame {
         this.admin = admin;
         this.username = username;
 
-        setTitle("MyTicket");
+        setTitle("REELY");
         setContentPane(mainPanel);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         pack();
+        setMinimumSize(new Dimension(980, 620));
+        setSize(new Dimension(1100, 720));
         setLocationRelativeTo(null);
 
         initializeViews();
@@ -122,7 +117,20 @@ public class MainFrame extends JFrame {
         layout.show(contentPanel, cardName);
 
         pageTitleLabel.setText(title);
-        featuredBannerPanel.setVisible(showBanner);
+
+        if ("MOVIES".equals(cardName)) {
+            pageSubtitleLabel.setText("Choose a movie to see its details");
+        } else if ("TICKETS".equals(cardName)) {
+            pageSubtitleLabel.setText("Select a ticket to view its details and QR code");
+        } else if ("ADMIN".equals(cardName)) {
+            pageSubtitleLabel.setText("Manage movies and bookings");
+        } else if ("SCHEDULE_SELECTION".equals(cardName)) {
+            pageSubtitleLabel.setText("Choose a screening for your movie");
+        } else if ("SEAT_SELECTION".equals(cardName)) {
+            pageSubtitleLabel.setText("Select your preferred seats");
+        } else {
+            pageSubtitleLabel.setText("");
+        }
 
         Color activeBg = new Color(0x2563EB);
         Color inactiveBg = new Color(0x1E293B);

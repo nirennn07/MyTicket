@@ -108,6 +108,10 @@ public class MoviePanel extends JPanel {
         posterLabel.setCursor(new Cursor(Cursor.HAND_CURSOR));
         selectMovieButton.setEnabled(false);
 
+        if (posterHintLabel != null) {
+            posterHintLabel.setText("Click poster to view full size");
+        }
+
         // Refit the selected poster whenever the poster area changes size.
         posterLabel.addComponentListener(new ComponentAdapter() {
             @Override
@@ -163,8 +167,8 @@ public class MoviePanel extends JPanel {
             movieListModel.addElement(movie);
 
             String movieID = movie.getMovieID();
-            String thumbnailPath = "src/main/resources/posters/" + movieID + "_thumbnail.jpg";
-            String highResolutionPath = "src/main/resources/posters/" + movieID + ".jpg";
+            String thumbnailPath = "posters/" + movieID + "_thumbnail.jpg";
+            String highResolutionPath = "posters/" + movieID + ".jpg";
 
             MoviePoster poster = new MoviePosterProxy(thumbnailPath, highResolutionPath);
             moviePosters.add(poster);

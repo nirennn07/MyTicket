@@ -1,14 +1,27 @@
 # Reely – Cinema Ticket Reservation System
 
-A Java Swing-based Movie Ticket Reservation System developed as an academic group project.
+A desktop-based cinema ticket reservation application developed using Java Swing, designed to provide an interactive and convenient movie booking experience.
 
 ## CORE WORKFLOW
 
-Reely is a Java Swing-based Movie Ticket Reservation System developed as an academic group project. It is designed to provide users with a simple and convenient interface for browsing available movies, viewing movie details, selecting seats, and simulating ticket reservations.
+Reely is a Java-based Cinema Ticket Reservation System developed as an academic group project. It allows users to browse available movies, explore movie details, select screening schedules, choose seats, and simulate ticket reservations through an interactive graphical user interface.
 
-The application focuses on developing an interactive and user-friendly graphical interface using Java Swing. Users can explore movies, choose their preferred cinema schedules, select seats, and view their booking confirmations through simulated transactions.
+The system also incorporates QR code generation using ZXing, allowing individual movie tickets to have unique QR codes containing relevant reservation information, such as the movie title, seat number, screening date, and time.
 
-The system also incorporates ZXing for generating unique QR codes for individual movie tickets. Each generated QR code represents a specific ticket and contains its corresponding reservation information, such as the movie title, seat number, screening date, and time.
+Reely aims to demonstrate the practical application of object-oriented programming, graphical user interface development, and software design patterns in building a desktop-based cinema reservation system.
+
+## Core Workflow
+
+The reservation process follows these steps:
+
+1. Browse available movies.
+2. View movie details.
+3. Select a preferred screening schedule.
+4. Choose available seats.
+5. Review reservation details.
+6. Confirm the reservation.
+7. Generate a unique QR-coded ticket.
+8. View the booking confirmation and ticket information.
 
 ## Objectives
 - Develop a user-friendly interface for a movie ticket reservation service.
@@ -19,9 +32,14 @@ The system also incorporates ZXing for generating unique QR codes for individual
 - Display ticket information through generated QR codes.
 - Demonstrate the basic workflow of an online movie ticket reservation platform.
 
-## Planned Features
+
+## System Features
+
+Reely is divided into two main modules: the User Module and the Administrator Module. Each module provides specific functionalities based on the user's role within the application.
 
 ### User Module
+
+The User Module allows customers to browse available movies, make simulated reservations, and manage their purchased tickets.
 
 - **Movie Browsing** – Display a collection of available movies with posters, titles, genres, and descriptions.
 - **Movie Details** – View movie information, duration, ratings, and available schedules.
@@ -33,30 +51,124 @@ The system also incorporates ZXing for generating unique QR codes for individual
 - **Ticket Information** – Include movie title, cinema, seat number, screening date, time, and reservation number in the QR code.
 - **QR Code Scanning** – Allow generated QR codes to be scanned using a phone or QR code reader to view the ticket information.
 - **Reservation History** – Display previously simulated reservations during the application session.
-- **User Profile Interface** – Display sample account information and provide a profile management interface.
+- **Ticket Access Control** – Restricts users to viewing only their own purchased tickets, preventing unauthorized access to other users' reservations.
 
 ### Administrator Module
 
+The Administrator Module provides administrative functionalities for managing movie information, screening schedules, and customer reservations.
+
+- **Administrator Authentication** – Allows authorized administrators to access administrative functionalities.
 - **Movie Management** – Provide interface options to add, edit, and remove movies.
 - **Schedule Management** – Provide options for managing movie schedules.
 - **Reservation Management** – Display simulated customer reservations.
 - **Dashboard** – Display sample statistics such as available movies, total reservations, and simulated ticket sales.
  
+## Partially Implemented Features
+
+- **QR Code Scanning** – QR codes can be generated for individual movie tickets. However, the complete in-application scanning and ticket information retrieval functionality is still under development.
+
+## Future Improvements
+
+- **Enhanced GUI** – Further improve the visual design, responsiveness, and navigation of the application.
+- **Complete QR Code Scanning** – Implement and finalize QR code scanning functionality to retrieve and display ticket information.
+
 ## Technologies Used
 
-- **Java** – Main programming language.
-- **Java Swing** – Graphical user interface development.
-- **ZXing** – Integrated development environment.
-- **Git and GitHub** – Version control and project collaboration.
+| Technology | Purpose |
+|---|---|
+| **Java** | Main programming language used to develop the application. |
+| **Java Swing** | Used to build the graphical user interface (GUI). |
+| **Maven** | Used for project management and dependency handling. |
+| **ZXing** | Library used to generate QR codes for movie tickets. |
+| **IntelliJ IDEA** | Integrated development environment (IDE) used for development. |
+| **Git** | Used for version control and tracking code changes. |
+| **GitHub** | Used for repository hosting and team collaboration. |
 
-## How to Run
+## Design Patterns Used
 
-1. Clone the repository:
-    ```bash
-    https://github.com/nirennn07/MyTicket.git
-    ```
-2. Open the project in your preferred Java IDE (e.g., IntelliJ IDEA, Eclipse).
-3. Build and run the application.
+Reely applies selected software design patterns to improve code organization, maintainability, and flexibility.
+
+### 1. Factory Pattern
+
+The Factory Pattern is used to centralize object creation. Instead of creating objects directly in multiple parts of the application, the factory handles the creation process based on the required type.
+
+### 2. Proxy Pattern
+
+The Proxy Pattern acts as an intermediary that controls access to certain objects or functionalities. It can help manage access to protected resources and enforce authorization rules.
+
+### 3. Decorator Pattern
+
+The Decorator Pattern allows additional responsibilities or features to be added to an object without modifying its original class. It provides a flexible way to extend functionality.
+
+## Application Screenshots
+
+This section showcases the graphical user interface of Reely and its main features.
+
+### 1. Login and Registration
+
+![Login Screen](docs/screenshots/login.png)
+
+![Registration Screen](docs/screenshots/registration.png)
+
+### 2. Movie Browsing and Selection
+
+![Movie Selection](docs/screenshots/main-dashboard.png)
+
+![Movie Details](docs/screenshots/movie-details.png)
+
+### 3. Seat Selection and Reservation
+
+![Seat Selection](docs/screenshots/seat-selection.png)
+
+![Booking Confirmation](docs/screenshots/booking-confirmation.png)
+
+### 4. QR Code Ticket
+
+![QR Code Ticket](docs/screenshots/qr-ticket.png)
+
+### 5. Administrator Dashboard
+
+![Admin Dashboard](docs/screenshots/admin-dashboard.png)
+
+## System Documentation
+
+This section presents the UML diagrams used during the planning and development of Reely. These diagrams provide an overview of the system's structure and functionality.
+
+### 1. Use-Case Diagram
+
+The Use-Case Diagram illustrates the interactions between the system's actors, particularly the User and Administrator, and the functionalities available to them.
+
+![Reely Use-Case Diagram](docs/diagrams/use-case-diagram.png)
+
+### 2. Class Diagram
+
+The Class Diagram presents the system's classes, their attributes, methods, and relationships. It provides an overview of the application's object-oriented structure.
+
+[View Class Diagram](ClassDiagram.md)
+
+## Installation and Setup
+
+### Prerequisites
+- JDK 19 or compatible configured Java environment
+- IntelliJ IDEA or another Java IDE
+- Git
+
+### Clone the Repository
+
+git clone https://github.com/nirennn07/MyTicket.git
+
+### Open the Project
+
+1. Open IntelliJ IDEA.
+2. Select Open and locate the cloned repository.
+3. Allow Maven to load the project.
+4. Wait for the dependencies to finish downloading.
+
+### Run the Application
+
+1. Locate the main application class.
+2. Run the main method.
+3. The Reely application should launch.
 
 ## Project Structure
 

@@ -14,6 +14,7 @@ import com.myticket.decorator.BaseBookingCost;
 import com.myticket.decorator.PopcornComboDecorator;
 import com.myticket.decorator.DrinkDecorator;
 import com.myticket.decorator.SnackDecorator;
+import com.myticket.util.StorageManager;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -33,13 +34,10 @@ public class BookingService {
     private int bookingCounter;
     private int ticketCounter;
 
+    private boolean loadingData;
+
     private static final int DEFAULT_ROWS = 3;
     private static final int SEATS_PER_ROW = 5;
-
-
-    // =========================================================
-    // CONSTRUCTOR
-    // =========================================================
 
     public BookingService() {
 
@@ -49,19 +47,63 @@ public class BookingService {
         tickets = new ArrayList<>();
 
         movieCounter = 6;
-
         scheduleCounter = 1;
         bookingCounter = 1;
         ticketCounter = 1;
 
-        loadDemoData();
+        try {
+            StorageManager.DataSnapshot savedData = StorageManager.loadData();
+
+            if (savedData != null) {
+                movies = savedData.getMovies();
+                schedules = savedData.getSchedules();
+                bookings = savedData.getBookings();
+                tickets = savedData.getTickets();
+
+                movieCounter = savedData.getMovieCounter();
+                scheduleCounter = savedData.getScheduleCounter();
+                bookingCounter = savedData.getBookingCounter();
+                ticketCounter = savedData.getTicketCounter();
+            } else {
+                loadingData = true;
+                loadDemoData();
+                loadingData = false;
+                saveData();
+            }
+        } catch (Exception e) {
+            throw new IllegalStateException(
+                    "Unable to load saved MyTicket data. The data file may be damaged. "
+                            + "Location: " + StorageManager.getDataFileLocation(),
+                    e
+            );
+        }
 
     }
 
+    private void saveData() {
+        if (loadingData) {
+            return;
+        }
 
-    // =========================================================
-    // DEMO DATA
-    // =========================================================
+        try {
+            StorageManager.saveData(
+                    movies,
+                    schedules,
+                    bookings,
+                    tickets,
+                    movieCounter,
+                    scheduleCounter,
+                    bookingCounter,
+                    ticketCounter
+            );
+        } catch (java.io.IOException e) {
+            throw new IllegalStateException(
+                    "Unable to save MyTicket data to "
+                            + StorageManager.getDataFileLocation(),
+                    e
+            );
+        }
+    }
 
     private void loadDemoData() {
 
@@ -116,7 +158,6 @@ public class BookingService {
         movies.add(movie4);
         movies.add(movie5);
 
-
         // Schedules
 
         createSchedule(
@@ -140,7 +181,6 @@ public class BookingService {
                 300
         );
 
-
         createSchedule(
                 "M002",
                 LocalDate.of(2026, 12, 1),
@@ -162,7 +202,6 @@ public class BookingService {
                 300
         );
 
-
         createSchedule(
                 "M003",
                 LocalDate.of(2026, 12, 1),
@@ -176,7 +215,6 @@ public class BookingService {
                 LocalTime.of(13, 0),
                 200
         );
-
 
         createSchedule(
                 "M004",
@@ -198,7 +236,6 @@ public class BookingService {
                 LocalTime.of(19, 30),
                 300
         );
-
 
         createSchedule(
                 "M005",
@@ -223,10 +260,7 @@ public class BookingService {
 
     }
 
-
-    // =========================================================
     // MOVIE MANAGEMENT
-    // =========================================================
 
     public void addMovie(Movie movie) {
 
@@ -247,9 +281,9 @@ public class BookingService {
         }
 
         movies.add(movie);
+        saveData();
 
     }
-
 
     public Movie addMovie(
             String title,
@@ -273,18 +307,17 @@ public class BookingService {
         );
 
         movies.add(movie);
+        saveData();
 
         return movie;
 
     }
-
 
     public ArrayList<Movie> getMovies() {
 
         return new ArrayList<>(movies);
 
     }
-
 
     public Movie findMovie(String movieID) {
 
@@ -301,7 +334,6 @@ public class BookingService {
         return null;
 
     }
-
 
     public void removeMovie(String movieID) {
 
@@ -322,13 +354,11 @@ public class BookingService {
                         .getMovieID()
                         .equals(movieID)
         );
+        saveData();
 
     }
 
-
-    // =========================================================
     // SCHEDULE MANAGEMENT
-    // =========================================================
 
     public Schedule createSchedule(
             String movieID,
@@ -362,11 +392,11 @@ public class BookingService {
         generateSeats(schedule);
 
         schedules.add(schedule);
+        saveData();
 
         return schedule;
 
     }
-
 
     public void addSchedule(Schedule schedule) {
 
@@ -387,9 +417,9 @@ public class BookingService {
         }
 
         schedules.add(schedule);
+        saveData();
 
     }
-
 
     private void generateSeats(Schedule schedule) {
 
@@ -412,13 +442,11 @@ public class BookingService {
 
     }
 
-
     public ArrayList<Schedule> getSchedules() {
 
         return new ArrayList<>(schedules);
 
     }
-
 
     public ArrayList<Schedule> getSchedulesForMovie(
             String movieID) {
@@ -442,7 +470,6 @@ public class BookingService {
 
     }
 
-
     public Schedule findSchedule(String scheduleID) {
 
         for (Schedule schedule : schedules) {
@@ -459,7 +486,6 @@ public class BookingService {
 
     }
 
-
     public void removeSchedule(String scheduleID) {
 
         Schedule schedule = findSchedule(scheduleID);
@@ -473,13 +499,11 @@ public class BookingService {
         }
 
         schedules.remove(schedule);
+        saveData();
 
     }
 
-
-    // =========================================================
     // SEAT MANAGEMENT
-    // =========================================================
 
     public boolean isSeatAvailable(
             Schedule schedule,
@@ -497,10 +521,7 @@ public class BookingService {
 
     }
 
-
-    // =========================================================
     // PRICING
-    // =========================================================
 
     public double calculateDiscount(
             double ticketPrice,
@@ -516,7 +537,6 @@ public class BookingService {
 
     }
 
-
     public double calculateFinalPrice(
             double ticketPrice,
             boolean seniorCitizen) {
@@ -528,10 +548,7 @@ public class BookingService {
 
     }
 
-
-    // =========================================================
     // BOOKING CREATION
-    // =========================================================
 
     // Regular booking
 
@@ -546,7 +563,6 @@ public class BookingService {
         );
 
     }
-
 
     // Booking with senior citizen seats
 
@@ -583,7 +599,6 @@ public class BookingService {
 
     }
 
-
     // Booking with different ticket types
 
     public Booking createBooking(
@@ -601,7 +616,6 @@ public class BookingService {
         );
 
     }
-
 
     // Booking with add-ons
 
@@ -622,7 +636,6 @@ public class BookingService {
         );
 
     }
-
 
     // Booking with ticket types and add-ons
     // Original method preserved for compatibility
@@ -647,7 +660,6 @@ public class BookingService {
 
     }
 
-
     // NEW: Booking with username
 
     public Booking createBooking(
@@ -659,10 +671,7 @@ public class BookingService {
             boolean snackSelected,
             String username) {
 
-
-        // =====================================================
         // VALIDATION
-        // =====================================================
 
         if (schedule == null) {
 
@@ -695,10 +704,7 @@ public class BookingService {
 
         }
 
-
-        // =====================================================
         // VALIDATE SELECTED SEATS
-        // =====================================================
 
         ArrayList<Seat> validatedSeats =
                 new ArrayList<>();
@@ -717,7 +723,6 @@ public class BookingService {
                     selectedSeat.getSeatNumber()
             );
 
-
             if (actualSeat == null) {
 
                 throw new IllegalArgumentException(
@@ -725,7 +730,6 @@ public class BookingService {
                 );
 
             }
-
 
             if (!actualSeat.isAvailable()) {
 
@@ -736,7 +740,6 @@ public class BookingService {
                 );
 
             }
-
 
             // Check duplicate seats
 
@@ -757,15 +760,11 @@ public class BookingService {
 
         }
 
-
-        // =====================================================
         // CALCULATE TICKET TOTALS
-        // =====================================================
 
         double totalAmount = 0;
         double discountAmount = 0;
         double finalAmount = 0;
-
 
         for (Seat seat : validatedSeats) {
 
@@ -779,9 +778,7 @@ public class BookingService {
 
             }
 
-
             double basePrice = schedule.getTicketPrice();
-
 
             switch (ticketType) {
 
@@ -793,7 +790,6 @@ public class BookingService {
 
                     break;
 
-
                 case VIP:
 
                     double vipPrice =
@@ -804,7 +800,6 @@ public class BookingService {
                     finalAmount += vipPrice;
 
                     break;
-
 
                 case SENIOR:
 
@@ -824,14 +819,10 @@ public class BookingService {
 
         }
 
-
-        // =====================================================
         // DECORATOR PATTERN - ADD-ONS
-        // =====================================================
 
         BookingCost bookingCost =
                 new BaseBookingCost(finalAmount);
-
 
         // Popcorn Combo
 
@@ -844,7 +835,6 @@ public class BookingService {
 
         }
 
-
         // Drink
 
         if (drinkSelected) {
@@ -855,7 +845,6 @@ public class BookingService {
                     );
 
         }
-
 
         // Snack
 
@@ -868,17 +857,14 @@ public class BookingService {
 
         }
 
-
         // Calculate total add-on amount
 
         double addOnAmount =
                 bookingCost.getCost() - finalAmount;
 
-
         // Final amount including add-ons
 
         finalAmount = bookingCost.getCost();
-
 
         // Create add-on description
 
@@ -889,7 +875,6 @@ public class BookingService {
             addOns += "Popcorn Combo";
 
         }
-
 
         if (drinkSelected) {
 
@@ -903,7 +888,6 @@ public class BookingService {
 
         }
 
-
         if (snackSelected) {
 
             if (!addOns.isEmpty()) {
@@ -916,22 +900,17 @@ public class BookingService {
 
         }
 
-
-        // =====================================================
         // CREATE BOOKING
-        // =====================================================
 
         String bookingID = String.format(
                 "B%04d",
                 bookingCounter++
         );
 
-
         // Reserve seats
 
         ArrayList<Seat> reservedSeats =
                 new ArrayList<>();
-
 
         try {
 
@@ -942,7 +921,6 @@ public class BookingService {
                 reservedSeats.add(seat);
 
             }
-
 
             // Create Booking with username and add-on information
 
@@ -958,14 +936,10 @@ public class BookingService {
                     username
             );
 
-
-            // =================================================
             // CREATE TICKETS USING TICKET FACTORY
-            // =================================================
 
             ArrayList<Ticket> bookingTickets =
                     new ArrayList<>();
-
 
             for (Seat seat : validatedSeats) {
 
@@ -979,12 +953,10 @@ public class BookingService {
 
                 }
 
-
                 String ticketID = String.format(
                         "T%04d",
                         ticketCounter++
                 );
-
 
                 Ticket ticket = TicketFactory.createTicket(
                         ticketID,
@@ -994,23 +966,18 @@ public class BookingService {
                         schedule.getTicketPrice()
                 );
 
-
                 bookingTickets.add(ticket);
 
             }
 
-
-            // =================================================
             // STORE BOOKING AND TICKETS
-            // =================================================
 
             bookings.add(booking);
 
             tickets.addAll(bookingTickets);
-
+            saveData();
 
             return booking;
-
 
         } catch (RuntimeException e) {
 
@@ -1021,6 +988,8 @@ public class BookingService {
                 seat.releaseSeat();
 
             }
+            bookings.removeIf(booking -> booking.getBookingID().equals(bookingID));
+            tickets.removeIf(ticket -> ticket.getBooking().getBookingID().equals(bookingID));
 
             throw e;
 
@@ -1028,10 +997,7 @@ public class BookingService {
 
     }
 
-
-    // =========================================================
     // BOOKING CANCELLATION
-    // =========================================================
 
     public void cancelBooking(String bookingID) {
 
@@ -1047,7 +1013,6 @@ public class BookingService {
 
         booking.cancelBooking();
 
-
         // Remove tickets associated with booking
 
         tickets.removeIf(ticket ->
@@ -1055,13 +1020,11 @@ public class BookingService {
                         .getBookingID()
                         .equals(bookingID)
         );
+        saveData();
 
     }
 
-
-    // =========================================================
     // BOOKING RETRIEVAL
-    // =========================================================
 
     public Booking findBooking(String bookingID) {
 
@@ -1079,13 +1042,11 @@ public class BookingService {
 
     }
 
-
     public ArrayList<Booking> getBookings() {
 
         return new ArrayList<>(bookings);
 
     }
-
 
     // NEW: Retrieve bookings belonging to a specific user
 
@@ -1117,17 +1078,13 @@ public class BookingService {
 
     }
 
-
-    // =========================================================
     // TICKET RETRIEVAL
-    // =========================================================
 
     public ArrayList<Ticket> getTickets() {
 
         return new ArrayList<>(tickets);
 
     }
-
 
     // NEW: Retrieve tickets belonging to a specific user
 
@@ -1160,7 +1117,6 @@ public class BookingService {
         return userTickets;
 
     }
-
 
     public ArrayList<Ticket> getTicketsForBooking(
             String bookingID) {

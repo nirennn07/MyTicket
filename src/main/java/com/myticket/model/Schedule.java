@@ -3,8 +3,11 @@ package com.myticket.model;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.ArrayList;
+import java.io.Serializable;
 
-public class Schedule {
+public class Schedule implements Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     private String scheduleID;
     private Movie movie;

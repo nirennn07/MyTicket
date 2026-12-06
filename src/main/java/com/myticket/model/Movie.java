@@ -1,6 +1,10 @@
 package com.myticket.model;
 
-public class Movie {
+import java.io.Serializable;
+
+public class Movie implements Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     private String movieID;
     private String title;

@@ -2,8 +2,11 @@ package com.myticket.model;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.io.Serializable;
 
-public class Booking {
+public class Booking implements Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     private String bookingID;
     private Schedule schedule;

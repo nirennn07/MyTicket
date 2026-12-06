@@ -14,7 +14,6 @@ public class Main {
 
             try {
 
-                // Set the system's native look and feel
                 UIManager.setLookAndFeel(
                         UIManager.getSystemLookAndFeelClassName()
                 );
